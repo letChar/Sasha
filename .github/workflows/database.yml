@@ -30,4 +30,4 @@ jobs:
       - run: alembic upgrade head
       - run: alembic downgrade 001 && alembic upgrade head
       - run: flake8 storage tests_database
-      - run: pytest tests tests_database -v
+      - run: python -m pytest tests tests_database -v

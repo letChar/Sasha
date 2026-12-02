@@ -3,10 +3,12 @@ import os
 import subprocess
 import sys
 import tkinter as tk
+import ctypes
 from pathlib import Path
 
 from PIL import ImageGrab
 
+ctypes.windll.user32.SetProcessDPIAware()
 number, title, command = sys.argv[1:4]
 env = dict(os.environ, PYTHONIOENCODING='utf-8', TERM='dumb', NO_COLOR='1')
 result = subprocess.run(command, shell=True, capture_output=True, env=env)
@@ -16,6 +18,8 @@ folder = Path('artifacts/screenshots')
 folder.mkdir(parents=True, exist_ok=True)
 (folder / f'{number}.txt').write_text(text, encoding='utf-8')
 root = tk.Tk()
+root.attributes('-topmost', True)
+root.lift()
 root.title(title)
 root.configure(bg='#102033')
 width = min(1450, max(850, max(map(len, text.splitlines())) * 12 + 30))
@@ -37,6 +41,6 @@ def save():
     root.destroy()
 
 
-root.after(900, save)
+root.after(1500, save)
 root.mainloop()
 print(text)
