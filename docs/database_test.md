@@ -1,6 +1,6 @@
 # Результаты тестирования хранилища и API
 
-Среда: Windows, Python 3.10.11, PostgreSQL 17.7, SQLAlchemy 2.0.58, Flask 3.1.3.
+Среда: Windows, Python 3.10.4, PostgreSQL 17.7, SQLAlchemy 2.0.58, Flask 3.1.3.
 Тестовая база matrix_test отделена от демонстрационной matrix_lab. Каждый тест
 очищает таблицы только тестовой базы и восстанавливает два тестовых профиля.
 Перед запуском TEST_DATABASE_URL должен указывать на одноразовую тестовую БД.
@@ -33,3 +33,7 @@ POST→GET→PUT→DELETE→GET; flake8 src tests storage tests_database — exi
 Веб-интерфейс проверяется в Chromium: форма, история, фильтр, настройки и профиль.
 CI PostgreSQL: `.github/workflows/database.yml`; проверка на реальном PostgreSQL 17,
 а не на SQLite. Ссылка на фактический запуск приведена в отчёте и evidence_ci.json.
+
+Повторный запуск Database and API: https://github.com/letChar/Sasha/actions/runs/46956203950
+— success. Остальные три workflow этого коммита также success. Первый сбой
+46955864152 и исправление импортов описаны в database_review.md.
