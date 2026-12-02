@@ -57,6 +57,8 @@ def table(headers, rows):
     for row in t.rows:
         for c in row.cells:
             for para in c.paragraphs:
+                para.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                para.paragraph_format.first_line_indent = Pt(0)
                 for r in para.runs:
                     r.font.size = Pt(10)
 
@@ -65,6 +67,7 @@ def code(text):
     para = p(text)
     para.alignment = WD_ALIGN_PARAGRAPH.LEFT
     para.paragraph_format.first_line_indent = Pt(0)
+    para.paragraph_format.keep_together = True
     para.paragraph_format.line_spacing = 1
     for r in para.runs:
         r.font.name = 'Consolas'
@@ -88,8 +91,11 @@ def shot(number, title, explanation):
             image = image.crop((max(0, x0-8), max(0, y0-8), min(image.width, x1+8), min(image.height, y1+8)))
             image.save(path)
     d.add_picture(str(path), width=Cm(16.2))
+    d.paragraphs[-1].paragraph_format.first_line_indent = Pt(0)
+    d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
     caption = p(f'Скриншот {number} — {title}')
     caption.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    caption.paragraph_format.first_line_indent = Pt(0)
     p(STAGE_NOTES[number])
 
 
@@ -141,6 +147,8 @@ draw.line((880,370,950,370,950,500,1020,500),fill='#20445b',width=4)
 draw.text((905,530),'1 : N',font=font,fill='black')
 im.save(OUT/'er.png')
 d.add_picture(str(OUT/'er.png'), width=Cm(16.2))
+d.paragraphs[-1].paragraph_format.first_line_indent = Pt(0)
+d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
 p('Схема 1 — ER-модель. Схема является диаграммой, а не дополнительным скриншотом.')
 h('4 Нормализация и структура базы данных')
 p('1НФ: элементы не хранятся списком в одной ячейке БД; каждый элемент атомарен. '
