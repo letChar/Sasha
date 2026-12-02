@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Матрицы · История операций</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#172b45;font:16px 'Segoe UI',sans-serif}
+main{max-width:1120px;margin:24px auto}header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:29px;margin:8px 0}h2{font-size:20px;margin:0 0 16px}.tag{color:#08796e;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}.card,section{background:white;padding:22px;border:1px solid #dae3ed;border-radius:14px}
+.value{font-size:30px;font-weight:700;margin-top:8px}.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}
+input,select,textarea,button{font:inherit;border:1px solid #b8c9d7;border-radius:7px;padding:9px;max-width:100%}
+textarea,input{width:100%;margin:6px 0 14px}textarea{height:98px;font-family:Consolas,monospace}
+button{background:#116b62;color:white;cursor:pointer}.tools{display:flex;gap:8px;align-items:center}.tools input{margin:0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{text-align:left;padding:12px 7px;border-bottom:1px solid #e0e7ed}
+#message{white-space:pre-wrap;font:14px Consolas;line-height:1.5}footer{margin-top:20px;color:#52677b;font-size:13px}
+@media(max-width:800px){main{margin:16px}.grid,.cards{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div><div class="tag">ЛР №5 · PostgreSQL / SQLAlchemy / Flask</div><h1>История обработки матриц</h1><div>Перестановка строк с глобальными минимумом и максимумом</div></div><select id="user" aria-label="Пользователь"></select></header>
+<div class="cards"><div class="card">Выполнено операций<div class="value" id="count">—</div></div><div class="card">Среднее число элементов<div class="value" id="mean">—</div></div><div class="card">Стандартное отклонение<div class="value" id="std">—</div></div></div>
+<div class="grid"><section><h2>Новая операция</h2><form id="form"><label for="title">Название</label><input id="title" value="Контрольная матрица" maxlength="100" required><label for="matrix">Матрица в формате JSON</label><textarea id="matrix">[[1, 2], [9, 4]]</textarea><button>Сохранить и обработать</button></form><p id="message" role="status"></p></section>
+<section><h2>Журнал операций</h2><div class="tools"><input id="search" placeholder="Поиск по названию" aria-label="Поиск"><select id="sort" aria-label="Сортировка"><option value="desc">Сначала новые</option><option value="asc">Сначала старые</option></select></div><table><thead><tr><th>№</th><th>Матрица</th><th>Размер</th><th>Строки</th><th>Дата</th></tr></thead><tbody id="rows"></tbody></table><p id="advice"></p></section></div>
+<footer>Попова Александра Александровна · Т9-ИП-25-2 · Вариант 13, способ 2 · Выбор профиля — демонстрация персонализации, без авторизации.</footer>
+</main><script>
+const $=id=>document.getElementById(id);let users=[];
+async function api(path,method='GET',data){const r=await fetch('/api/'+path+(path.includes('?')?'&':'?')+'user_id='+$('user').value,{method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});const value=r.status===204?null:await r.json();if(!r.ok)throw Error(value.error);return value}
+async function refresh(){try{const list=await api('operations?q='+encodeURIComponent($('search').value)+'&sort='+$('sort').value);$('rows').replaceChildren();for(const row of list){const tr=document.createElement('tr');for(const value of [row.id,row.title,row.shape,row.min_row+' ↔ '+row.max_row,new Date(row.created_at).toLocaleDateString('ru')]){const td=document.createElement('td');td.textContent=value;tr.append(td)}$('rows').append(tr)}const a=await api('analytics');for(const key of ['count','mean','std'])$(key).textContent=a[key]??'—';$('advice').textContent=a.recommendation}catch(e){$('message').textContent=e.message}}
+$('form').onsubmit=async e=>{e.preventDefault();try{const m=await api('matrices','POST',{title:$('title').value,matrix:JSON.parse($('matrix').value)});const r=await api('matrices/'+m.id+'/operations','POST');$('message').textContent='Результат:\n'+JSON.stringify(r.matrix)+'\nСтроки: '+(r.min_row+1)+' ↔ '+(r.max_row+1);await refresh()}catch(e){$('message').textContent='Ошибка: '+e.message}};
+$('search').oninput=refresh;$('sort').onchange=async()=>{try{await api('preferences','PUT',{sort_order:$('sort').value});users.find(u=>String(u.id)===$('user').value).sort_order=$('sort').value;await refresh()}catch(e){$('message').textContent=e.message}};
+$('user').onchange=()=>{localStorage.setItem('matrix_user',$('user').value);$('sort').value=users.find(u=>String(u.id)===$('user').value).sort_order;refresh()};
+(async()=>{try{users=await(await fetch('/api/users')).json();for(const u of users){const o=new Option(u.name,u.id);$('user').add(o)}const saved=localStorage.getItem('matrix_user');if(users.some(u=>String(u.id)===saved))$('user').value=saved;$('sort').value=users.find(u=>String(u.id)===$('user').value)?.sort_order??'desc';await refresh()}catch(e){$('message').textContent=e.message}})();
+</script></body></html>
