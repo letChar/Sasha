@@ -1,0 +1,163 @@
+{
+  "info": {
+    "name": "LR5 Matrix PostgreSQL API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5055"
+    },
+    {
+      "key": "matrix_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Profiles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/users"
+      }
+    },
+    {
+      "name": "Create matrix",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/matrices",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Example\", \"matrix\": [[1, 2], [9, 4]]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"matrix_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read matrix",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/matrices/{{matrix_id}}"
+      }
+    },
+    {
+      "name": "Rename matrix",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/matrices/{{matrix_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Renamed\"}"
+        }
+      }
+    },
+    {
+      "name": "Run operation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/matrices/{{matrix_id}}/operations",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/operations"
+      }
+    },
+    {
+      "name": "Analytics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/analytics"
+      }
+    },
+    {
+      "name": "Preferences",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/preferences",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"sort_order\": \"desc\"}"
+        }
+      }
+    },
+    {
+      "name": "Delete matrix",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/matrices/{{matrix_id}}"
+      }
+    }
+  ]
+}

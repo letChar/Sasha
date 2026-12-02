@@ -1,5 +1,5 @@
 # Программа обработки вещественных матриц
-Статус проекта: версия 1.1.0 протестирована.
+Статус проекта: версия 1.2.0 — хранилище PostgreSQL и веб-панель истории.
 
 Консольное приложение на Python меняет местами строки, содержащие глобальный
 минимальный и глобальный максимальный элементы вещественной матрицы.
@@ -70,5 +70,30 @@ GitHub выбран из-за знакомого интерфейса, подд�
 - `docs/testing_methods.md` — сравнение методов тестирования.
 
 ## Автор
+
+## Лабораторная работа №5
+
+Вариант 13, высокий уровень, способ 2: сохранён сквозной проект обработки матриц.
+PostgreSQL + SQLAlchemy + Flask; история, фильтры, профили, аналитика NumPy,
+миграции Alembic и автоматические проверки PostgreSQL/API в GitHub Actions.
+
+- [Схема, запуск, API и миграции](docs/database.md)
+- [Тестирование](docs/database_test.md)
+- [Сравнение СУБД](docs/database_comparison.md)
+- [Ревью](docs/database_review.md)
+- Postman: `docs/matrix.postman_collection.json`
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+# Задайте DATABASE_URL для PostgreSQL (см. docs/database.md)
+alembic upgrade head
+python -m storage.seed
+python -m storage.app
+```
+
+Открыть http://127.0.0.1:5055. Для интеграционных тестов создать отдельную БД,
+применить миграции и задать TEST_DATABASE_URL; выполнить `pytest tests tests_database -v`.
+
+## Автор проекта
 
 Попова А. А., группа Т9-ИП-25-2.
