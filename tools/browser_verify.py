@@ -12,9 +12,9 @@ with sync_playwright() as p:
     page.locator('main').screenshot(path='artifacts/screenshots/14.png')
     page.locator('#search').fill('Отрицательные')
     page.wait_for_function("document.querySelectorAll('#rows tr').length === 1")
-    page.locator('#sort').select_option('asc')
-    page.wait_for_response if False else None
-    page.locator('main').screenshot(path='artifacts/screenshots/15.png')
+    with page.expect_response(lambda response: '/api/preferences' in response.url):
+        page.locator('#sort').select_option('asc')
+    page.locator('#history-panel').screenshot(path='artifacts/screenshots/15.png')
     page.reload()
     page.wait_for_function("document.querySelector('#sort').value === 'asc'")
     page.locator('#user').select_option('2')
@@ -28,12 +28,15 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Сохранить и обработать').click()
     page.locator('#message').get_by_text('Результат:', exact=False).wait_for()
     assert not errors, errors
+    page.set_viewport_size({'width': 390, 'height': 844})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     # Restore seed data through real API after the form test.
     rows = page.request.get('http://127.0.0.1:5055/api/operations').json()
     mid = next(r['matrix_id'] for r in rows if r['title'] == 'Контрольная матрица')
     page.request.delete(f'http://127.0.0.1:5055/api/matrices/{mid}')
     Path('artifacts/ui_test.txt').write_text(
         'Chromium: initial history, search, saved sorting, profile isolation,\n'
-        'invalid input, corrected form and result: PASS. JavaScript errors: 0.\n', encoding='utf-8')
+        'invalid input, corrected form and result: PASS. JavaScript errors: 0.\n'
+        'Redesigned plum/cream UI; 390px mobile viewport: no page overflow.\n', encoding='utf-8')
     print(Path('artifacts/ui_test.txt').read_text(encoding='utf-8'))
     browser.close()
