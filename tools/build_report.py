@@ -7,7 +7,7 @@ from docx import Document
 from docx.shared import Cm, Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from PIL import Image, ImageDraw, ImageFont
-from report_expansion import expand, STAGE_NOTES
+from report_expansion import expand, STAGE_NOTES, STAGE_ACTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'artifacts'
@@ -74,10 +74,29 @@ def code(text):
         r.font.size = Pt(9)
 
 
+STAGE_DETAILS = {}
+
+
+def defer_expansion(section, targets):
+    """Move detailed explanations next to the matching screenshots."""
+    previous = set(d.element.body)
+    expand(section, d, p, table, code, ROOT)
+    added = [element for element in d.element.body if element not in previous]
+    group = -1
+    for element in added:
+        styles = element.xpath('./w:pPr/w:pStyle/@w:val')
+        if d.styles['Heading 2'].style_id in styles:
+            group += 1
+            # Subsections now belong to the illustrated workflow, not the introduction.
+            for node in element.xpath('.//w:t'):
+                node.text = node.text.split(' ', 1)[-1]
+        d.element.body.remove(element)
+        STAGE_DETAILS.setdefault(targets[max(group, 0)], []).append(element)
+
+
 def shot(number, title, explanation):
-    d.add_page_break()
     d.add_heading(f'Этап {number}. {title}', 2)
-    p(explanation)
+    p(explanation).paragraph_format.keep_with_next = True
     path = OUT / 'screenshots' / f'{number:02}.png'
     # Trim uniform border only; retain all terminal/browser content.
     image = Image.open(path).convert('RGB')
@@ -93,10 +112,15 @@ def shot(number, title, explanation):
     d.add_picture(str(path), width=Cm(16.2))
     d.paragraphs[-1].paragraph_format.first_line_indent = Pt(0)
     d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    d.paragraphs[-1].paragraph_format.keep_with_next = True
     caption = p(f'Скриншот {number} — {title}')
     caption.alignment = WD_ALIGN_PARAGRAPH.CENTER
     caption.paragraph_format.first_line_indent = Pt(0)
     p(STAGE_NOTES[number])
+    for text in STAGE_ACTIONS.get(number, []):
+        p(text)
+    for element in STAGE_DETAILS.get(number, []):
+        d.element.body.insert(len(d.element.body) - 1, element)
 
 
 h('1 Цель работы')
@@ -119,7 +143,7 @@ table(['Средство', 'Применение'], [
     ['Репозиторий', 'https://github.com/letChar/Sasha'],
     ['Локальная копия', str(ROOT)],
 ])
-expand('architecture', d, p, table, code, ROOT)
+defer_expansion('architecture', [1, 2])
 h('3 Проектирование и ER-диаграмма')
 p('Концептуальная модель включает профиль пользователя, матрицу, элемент матрицы '
   'и операцию обработки. Связи: пользователь 1:N матрицы; матрица 1:N элементы; '
@@ -167,7 +191,7 @@ p('Физическая модель создана Alembic. Индексиру�
   'Изменение названия не меняет элементы, поэтому результаты истории воспроизводимы. '
   'Удаление матрицы каскадно удаляет её элементы и операции.')
 code((ROOT/'storage/models.py').read_text(encoding='utf-8'))
-expand('schema', d, p, table, code, ROOT)
+defer_expansion('schema', [3, 3, 4])
 h('5 API и интеллектуальный интерфейс')
 table(['Метод', 'Маршрут', 'Результат'], [
     ['GET', '/api/users', 'Профили'], ['POST', '/api/matrices', 'Создание, 201'],
@@ -190,7 +214,7 @@ p('Веб-панель включает форму, таблицу, поиск, 
   'Настройка порядка записана в PostgreSQL, выбранный профиль — в localStorage. '
   'Контекст пользователя ограничивает историю и аналитику; обратная связь '
   'показывает ошибку или результат. Названия выводятся через textContent.')
-expand('api', d, p, table, code, ROOT)
+defer_expansion('api', [8, 7, 15])
 h('6 Анализ данных и контрольный расчёт')
 p('Модуль storage/analytics.py использует NumPy. Для каждого выполненного действия '
   'размер матрицы x = rows·columns входит в выборку. Вычисляются N, среднее '
@@ -199,7 +223,7 @@ p('Модуль storage/analytics.py использует NumPy. Для кажд
   'и отклонения. Среднее >100 вызывает рекомендацию пакетной обработки, иначе '
   'рекомендуется интерактивный режим. Это описательная статистика и прозрачное '
   'правило, а не прогноз или обученная нейросеть.')
-expand('analytics', d, p, table, code, ROOT)
+defer_expansion('analytics', [9])
 h('7 Миграции, тестирование и ревью')
 p('Миграция 001 создаёт схему, 002 — индекс created_at. Выполнены upgrade head, '
   'downgrade 001, повторный upgrade head; четыре исходные операции сохранились. '
@@ -217,7 +241,7 @@ p('Первый GitHub CI (46955864152) выявил ModuleNotFoundError при 
   'Самостоятельное ревью дополнительно проверило транзакции, SELECT FOR UPDATE, '
   'параметризацию SQL, вывод HTML и документирование ограничений.')
 code((ROOT/'.github/workflows/database.yml').read_text(encoding='utf-8'))
-expand('quality', d, p, table, code, ROOT)
+defer_expansion('quality', [11, 17, 10, 18])
 h('8 Сравнительный анализ СУБД')
 table(['Тип', 'Преимущества', 'Ограничения / применение'], [
     ['Реляционные — PostgreSQL', 'SQL, JOIN, FK, транзакции, 3НФ', 'Миграции и администрирование; учёт и история'],
@@ -236,7 +260,8 @@ p('Ниже приведено ровно 19 скриншотов. Термин�
   'Внешний рабочий стол исключён, поля обрезаны по содержимому. '
   'ER-диаграмма отдельно обозначена как схема.')
 p('При переработке отчёта заменены снимки сайта 14 и 15, добавлены подробные '
-  'пояснения к этапам и разделам. Остальные снимки сохраняют исторические '
+  'пояснения непосредственно к иллюстрируемым этапам. Короткие этапы размещены '
+  'последовательно без обязательного перехода на новую страницу. Остальные снимки сохраняют исторические '
   'свидетельства первоначального выполнения и исправления CI. Для расширения '
   'текста использован предоставленный образец ЛР №5; сведения о реализации '
   'относятся к собственному проекту PostgreSQL, варианту 13.')
