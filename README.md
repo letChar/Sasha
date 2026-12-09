@@ -97,3 +97,16 @@ python -m storage.app
 ## Автор проекта
 
 Попова А. А., группа Т9-ИП-25-2.
+# Лабораторная работа №6 — экспертная система
+
+Попова А. А., Т9-ИП-25-2; вариант 13; высокий уровень; способ 2 (матрицы).
+
+```powershell
+python expert_system.py
+python expert_system.py --demo
+```
+
+Автономный запуск — Python 3.10+, без установки дополнительных пакетов.
+Документация: [docs/expert_system.md](docs/expert_system.md).
+Правила: [rules.json](rules.json). Обзор: [docs/expert_comparison.md](docs/expert_comparison.md).
+Тесты: `python -m pytest tests_expert -v`. Версия ЛР6: `v1.3.0`.

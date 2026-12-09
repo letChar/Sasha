@@ -97,3 +97,16 @@ def test_sort_and_literal_wildcard(client):
     assert [r['id'] for r in client.get('/api/operations?sort=asc').json] == [1, 2]
     assert [r['id'] for r in client.get('/api/operations?sort=desc').json] == [2, 1]
     assert client.get('/api/operations?q=%25').json == []
+
+
+def test_expert_reads_real_postgresql(client):
+    from expert.sources import from_database
+    from expert.engine import evaluate
+    mid = create(client)
+    records = from_database(os.environ['TEST_DATABASE_URL'])
+    assert len(records) == 1
+    assert records[0]['id'] == mid
+    assert records[0]['matrix'] == [[1, 2], [9, 4]]
+    assert evaluate(records[0]['matrix'])['facts']['action'] == 'swap'
+    assert client.get(f'/api/matrices/{mid}').json['matrix'] == [[1, 2], [9, 4]]
+    assert client.get('/api/operations').json == []

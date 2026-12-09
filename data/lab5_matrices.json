@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "repository": "https://github.com/letChar/Sasha",
+    "baseline_commit": "3136eee",
+    "source_file": "storage/seed.py",
+    "source_sha256": "2f97ef99a0cd2dd7244e92b6533a020238ae7b5bb5bd068091b2ada110637891",
+    "method": "AST literal extraction of original LR5 seed; not a live database dump"
+  },
+  "matrices": [
+    {
+      "id": 1,
+      "title": "Контрольный пример",
+      "matrix": [
+        [
+          1,
+          2
+        ],
+        [
+          9,
+          4
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Отрицательные числа",
+      "matrix": [
+        [
+          -9,
+          3
+        ],
+        [
+          7,
+          -2
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Одна строка",
+      "matrix": [
+        [
+          1,
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Матрица 3×4",
+      "matrix": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ]
+      ]
+    }
+  ]
+}

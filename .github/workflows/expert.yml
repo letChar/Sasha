@@ -1,0 +1,27 @@
+name: Expert system
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v1.3.0']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  expert:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m flake8 expert expert_system.py tests_expert
+      - run: python -m pytest tests_expert -v --junitxml=expert-tests.xml
+      - run: python expert_system.py --demo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expert-tests-${{ matrix.python-version }}
+          path: expert-tests.xml
