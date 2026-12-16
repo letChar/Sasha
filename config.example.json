@@ -1,0 +1,5 @@
+{
+  "crm_base_url": "http://127.0.0.1:8080",
+  "crm_webhook_path": "/rest/1/test",
+  "timeout_seconds": 5
+}
