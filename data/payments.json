@@ -1,5 +1,0 @@
-[
-  {"invoice_id": "INV-1301", "client": "ООО Север", "amount": 125000, "status": "Оплачен"},
-  {"invoice_id": "INV-1302", "client": "АО Вектор", "amount": 84000, "status": "Ожидает оплаты"},
-  {"invoice_id": "INV-1303", "client": "ИП Орбита", "amount": 196500, "status": "Оплачен"}
-]
