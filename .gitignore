@@ -16,3 +16,4 @@ artifacts/
 data/*.json
 !data/.gitkeep
 !data/lab5_matrices.json
+config.json

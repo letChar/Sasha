@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Сделки | Учебная CRM</title>
+<style>
+body{background:#eef3f8;color:#142e47;font:19px Segoe UI;margin:36px}
+header{border-top:6px solid #f4be38;padding-top:18px;color:#466080}
+h1{margin:10px 0 22px} section{display:flex;gap:20px;flex-wrap:wrap}
+article{background:white;border-radius:14px;padding:22px 28px;width:340px;box-shadow:0 3px 8px #10203012}
+h2{margin:0 0 14px}p{border-top:1px solid #dae3ee;padding-top:12px}b{float:right} .paid{color:#007659}.pending{color:#935300}
+</style><header>1С:CRM &nbsp; / &nbsp; Локальный эмулятор &nbsp; / &nbsp; REST API v1</header>
+<h1>Обработка матриц · Сделки ({{ deals|length }})</h1><section>
+{% for d in deals %}<article><h2>Счёт № {{d.order}}</h2>Клиент № {{d.customer}} · Матрица № {{d.matrix}}
+<p>Расчёт <b>{{'Завершён' if d.calculation=='done' else d.calculation}}</b></p>
+<p>Оплата <b class="{{d.payment}}">{{'Получена' if d.payment=='paid' else 'Ожидается'}}</b></p></article>{% endfor %}</section></html>
